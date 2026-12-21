@@ -20,12 +20,13 @@ export class LanguageService {
   }
 
   stripLanguageFromUrl(urlPath: string) {
-    let rawUrlPath = urlPath ? urlPath : document.location.pathname;
+    let rawUrlPath = urlPath ? urlPath : this.document.location.pathname;
     const urlLanguage = this.document.location.pathname.split('/')[1];
     if (this.languages.map((lang) => lang.code).indexOf(urlLanguage) != -1) {
       rawUrlPath = rawUrlPath.substring(3);
     }
-    return rawUrlPath;
+    // "/de" strips to "", which would reload the current (German) page
+    return rawUrlPath.startsWith('/') ? rawUrlPath : '/' + rawUrlPath;
   }
 
   getLanguageForUrl(): string {
@@ -34,7 +35,7 @@ export class LanguageService {
 
   setLanguage(language: string): void {
     try {
-      document.cookie = `lang=${language}; expires=Thu, 18 Dec 2050 12:00:00 UTC; path=/`;
+      this.document.cookie = `lang=${language}; expires=Thu, 18 Dec 2050 12:00:00 UTC; path=/; SameSite=Lax`;
     } catch (e) { }
   }
 }
