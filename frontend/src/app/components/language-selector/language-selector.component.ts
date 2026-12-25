@@ -1,5 +1,5 @@
 import { DOCUMENT } from '@angular/common';
-import { ChangeDetectionStrategy, Component, Inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, HostListener, Inject, OnInit } from '@angular/core';
 import { UntypedFormBuilder, UntypedFormGroup } from '@angular/forms';
 import { languages } from '@app/app.constants';
 import { LanguageService } from '@app/services/language.service';
@@ -28,10 +28,22 @@ export class LanguageSelectorComponent implements OnInit {
     this.languageForm.get('language').setValue(this.languageService.getLanguage());
   }
 
+  // When a page is restored from the back/forward cache (e.g. Back after
+  // switching language), the select still shows the language that was picked
+  // on it, not the language of the restored page, and picking that language
+  // again fires no change event. Show the page's own language again.
+  @HostListener('window:pageshow', ['$event'])
+  onPageShow(event: PageTransitionEvent): void {
+    if (event.persisted) {
+      this.languageForm.get('language').setValue(this.languageService.getLanguage());
+    }
+  }
+
   changeLanguage() {
     const newLang = this.languageForm.get('language').value;
     this.languageService.setLanguage(newLang);
     const rawUrlPath = this.languageService.stripLanguageFromUrl(null);
-    this.document.location.href = (newLang !== 'en' ? `/${newLang}` : '') + rawUrlPath;
+    const { search, hash } = this.document.location;
+    this.document.location.assign((newLang !== 'en' ? `/${newLang}` : '') + rawUrlPath + search + hash);
   }
 }
